@@ -68,8 +68,7 @@ public class AttendanceService {
         EffectiveWorkSchedule schedule = workScheduleService.findEffective(companyId, memberId);
         boolean late = isLate(now.atZone(zone).toLocalTime(), schedule);
 
-        Map<Long, List<LeaveType>> approvedLeave = leaveRequestService.getApprovedLeaveTypes(companyId, List.of(memberId), workDate);
-        List<LeaveType> approvedLeaveType = approvedLeave.getOrDefault(memberId, List.of());
+        List<LeaveType> approvedLeaveType = findApprovedLeaveTypes(companyId, memberId, workDate);
         boolean isHalfAm = approvedLeaveType.contains(LeaveType.HALF_AM);
         if (isHalfAm) {
             late = false;
@@ -102,8 +101,7 @@ public class AttendanceService {
         EffectiveWorkSchedule schedule = workScheduleService.findEffective(companyId, memberId);
         boolean earlyLeave = isEarlyLeave(now.atZone(zone).toLocalTime(), schedule);
 
-        Map<Long, List<LeaveType>> approvedLeave = leaveRequestService.getApprovedLeaveTypes(companyId, List.of(memberId), workDate);
-        List<LeaveType> approvedLeaveType = approvedLeave.getOrDefault(memberId, List.of());
+        List<LeaveType> approvedLeaveType = findApprovedLeaveTypes(companyId, memberId, workDate);
         boolean isHalfPm = approvedLeaveType.contains(LeaveType.HALF_PM);
         if (isHalfPm) {
             earlyLeave = false;
@@ -205,6 +203,11 @@ public class AttendanceService {
     private Member findMember(Long memberId, Long companyId) {
         return memberRepository.findByIdAndCompanyId(memberId, companyId)
                 .orElseThrow(() -> new BusinessException(MemberErrorCode.MEMBER_NOT_FOUND));
+    }
+
+    private List<LeaveType> findApprovedLeaveTypes(Long companyId, Long memberId, LocalDate workDate) {
+        Map<Long, List<LeaveType>> approvedLeave = leaveRequestService.getApprovedLeaveTypes(companyId, List.of(memberId), workDate);
+        return approvedLeave.getOrDefault(memberId, List.of());
     }
 
     // 기록을 남기는 작업은 퇴사자 불가
