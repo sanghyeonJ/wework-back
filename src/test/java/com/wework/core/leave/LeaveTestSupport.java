@@ -8,6 +8,8 @@ import com.wework.core.company.entity.Company;
 import com.wework.core.department.entity.Department;
 import com.wework.core.leave.entity.LeaveBalance;
 import com.wework.core.leave.entity.LeaveRequest;
+import com.wework.core.leave.entity.LeaveRequestStatus;
+import com.wework.core.leave.entity.LeaveType;
 import com.wework.core.leave.repository.LeaveBalanceRepository;
 import com.wework.core.leave.repository.LeaveRequestRepository;
 import com.wework.core.member.entity.Member;
@@ -152,5 +154,26 @@ abstract class LeaveTestSupport extends IntegrationTestSupport {
 
     protected Long approvalIdOf(Long leaveId) {
         return leaveOf(leaveId).getApprovalRequestId();
+    }
+
+    // 휴가 신청 API를 거치지 않고 원하는 상태로 바로 저장 (날짜·상태를 마음대로 정하려고)
+    protected LeaveRequest saveLeave(Member member, LeaveType type, LocalDate start, LocalDate end,
+                                     String days, LeaveRequestStatus status) {
+        return saveLeave(company, member, type, start, end, days, status);
+    }
+
+    // 다른 회사에 저장할 때는 회사를 직접 넘김
+    protected LeaveRequest saveLeave(Company target, Member member, LeaveType type, LocalDate start, LocalDate end,
+                                     String days, LeaveRequestStatus leaveStatus) {
+        LeaveRequest leave = leaveRequestRepository.save(
+                LeaveRequest.create(target, member, type, start, end, new BigDecimal(days), "사유"));
+        if (leaveStatus == LeaveRequestStatus.APPROVED) {
+            leave.approve();
+        } else if (leaveStatus == LeaveRequestStatus.REJECTED) {
+            leave.reject();
+        } else if (leaveStatus == LeaveRequestStatus.CANCELED) {
+            leave.cancel();
+        }
+        return leave;
     }
 }

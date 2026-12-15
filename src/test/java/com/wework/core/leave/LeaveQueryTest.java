@@ -1,7 +1,6 @@
 package com.wework.core.leave;
 
 import com.jayway.jsonpath.JsonPath;
-import com.wework.core.company.entity.Company;
 import com.wework.core.leave.entity.LeaveRequest;
 import com.wework.core.leave.entity.LeaveRequestStatus;
 import com.wework.core.leave.entity.LeaveType;
@@ -11,7 +10,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -306,26 +304,6 @@ class LeaveQueryTest extends LeaveTestSupport {
     }
 
     // ===== 도우미 =====
-
-    private LeaveRequest saveLeave(Member member, LeaveType type, LocalDate start, LocalDate end,
-                                   String days, LeaveRequestStatus status) {
-        return saveLeave(company, member, type, start, end, days, status);
-    }
-
-    private LeaveRequest saveLeave(Company target, Member member, LeaveType type, LocalDate start, LocalDate end,
-                                   String days, LeaveRequestStatus leaveStatus) {
-        LeaveRequest leave = leaveRequestRepository.save(
-                LeaveRequest.create(target, member, type, start, end, new BigDecimal(days), "사유"));
-        if (leaveStatus == LeaveRequestStatus.APPROVED) {
-            leave.approve();
-        } else if (leaveStatus == LeaveRequestStatus.REJECTED) {
-            leave.reject();
-        } else if (leaveStatus == LeaveRequestStatus.CANCELED) {
-            leave.cancel();
-        }
-        return leave;
-    }
-
     private MockHttpServletRequestBuilder myRequests(Member actor, int year) {
         return get("/api/leave/requests/me")
                 .param("year", String.valueOf(year))
