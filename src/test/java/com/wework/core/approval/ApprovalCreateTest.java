@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class ApprovalCreateTest extends ApprovalTestSupport {
 
@@ -125,9 +126,20 @@ class ApprovalCreateTest extends ApprovalTestSupport {
     }
 
     @Test
-    void 대상_종류가_다르면_같은_대상_id여도_따로_만들_수_있다_아니_같은_종류의_같은_id만_막는다() {
-        Long first = approvalService.createRequest(company.getId(), requester.getId(), "LEAVE", 7L,
+    void 대상_종류가_다르면_같은_대상_id여도_따로_만들_수_있고_같은_종류의_같은_id는_막힌다() {
+        Long leave = approvalService.createRequest(company.getId(), requester.getId(), "LEAVE", 7L,
                 "휴가", List.of(kim.getId()));
-        assertEquals(1, stepsOf(first).size());
+        Long test = approvalService.createRequest(company.getId(), requester.getId(), "TEST", 7L,
+                "다른 종류", List.of(kim.getId()));
+
+        assertNotEquals(leave, test);
+        assertEquals("LEAVE", requestOf(leave).getTargetType());
+        assertEquals("TEST", requestOf(test).getTargetType());
+        assertEquals(1, stepsOf(leave).size());
+        assertEquals(1, stepsOf(test).size());
+
+        assertErrorCode(ApprovalErrorCode.APPROVAL_ALREADY_EXISTS, () ->
+                approvalService.createRequest(company.getId(), requester.getId(), "TEST", 7L,
+                        "다시", List.of(kim.getId())));
     }
 }
