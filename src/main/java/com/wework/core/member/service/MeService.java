@@ -1,14 +1,19 @@
 package com.wework.core.member.service;
 
+import com.wework.core.company.entity.Company;
 import com.wework.core.member.entity.Member;
 import com.wework.core.member.entity.MemberStatus;
 import com.wework.core.member.dto.MeResponse;
 import com.wework.core.member.repository.MemberRepository;
+import com.wework.core.module.entity.ModuleCode;
+import com.wework.core.module.service.ModuleService;
 import com.wework.global.error.BusinessException;
 import com.wework.global.error.CommonErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
@@ -16,10 +21,18 @@ import org.springframework.transaction.annotation.Transactional;
 public class MeService {
 
     private final MemberRepository memberRepository;
+    private final ModuleService moduleService;
 
     // 내 정보
     public MeResponse getMe(Long memberId) {
-        return MeResponse.of(findActiveMember(memberId));
+        Member member = findActiveMember(memberId);
+        Company company = member.getCompany();
+
+        List<ModuleCode> enabledModules = company != null
+                ? moduleService.getEnabledModules(company.getId())
+                : List.of();
+
+        return MeResponse.of(member, enabledModules);
     }
 
     // 토큰의 회원 id로 본인 조회 (재직 중이 아니면 401)

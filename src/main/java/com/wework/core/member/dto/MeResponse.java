@@ -4,11 +4,13 @@ import com.wework.core.company.entity.Company;
 import com.wework.core.department.entity.Department;
 import com.wework.core.member.entity.Member;
 import com.wework.core.member.entity.MemberRole;
+import com.wework.core.module.entity.ModuleCode;
 import com.wework.core.position.entity.JobGrade;
 import com.wework.core.position.entity.JobTitle;
 import lombok.Getter;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Getter
 public class MeResponse {
@@ -24,8 +26,9 @@ public class MeResponse {
     private final LocalDate hireDate;
     private final String jobGradeName;
     private final String jobTitleName;
+    private final List<ModuleCode> enabledModules;
 
-    private MeResponse(Member member) {
+    private MeResponse(Member member, List<ModuleCode> enabledModules) {
         Company company = member.getCompany();
         Department department = member.getDepartment();
         JobGrade jobGrade = member.getJobGrade();
@@ -42,10 +45,11 @@ public class MeResponse {
         this.hireDate = member.getHireDate();
         this.jobGradeName = jobGrade != null ? jobGrade.getName() : null;
         this.jobTitleName = jobTitle != null ? jobTitle.getName() : null;
+        this.enabledModules = enabledModules;
     }
 
-    public static MeResponse of(Member member) {
-        return new MeResponse(member);
+    public static MeResponse of(Member member, List<ModuleCode> enabledModules) {
+        return new MeResponse(member, enabledModules);
     }
 
 }
