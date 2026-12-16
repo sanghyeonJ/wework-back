@@ -5,6 +5,9 @@ import com.wework.core.company.repository.CompanyRepository;
 import com.wework.core.member.entity.Member;
 import com.wework.core.member.repository.MemberRepository;
 import com.wework.core.member.entity.MemberRole;
+import com.wework.core.module.entity.CompanyModule;
+import com.wework.core.module.entity.ModuleCode;
+import com.wework.core.module.repository.CompanyModuleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
@@ -25,6 +28,7 @@ public class LocalDataInitializer implements ApplicationRunner {
     private final CompanyRepository companyRepository;
     private final MemberRepository memberRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CompanyModuleRepository companyModuleRepository;
 
     private Company getOrCreateCompany(String name, String businessNumber, String countryCode, String timeZone) {
         return companyRepository.findByBusinessNumber(businessNumber)
@@ -47,6 +51,16 @@ public class LocalDataInitializer implements ApplicationRunner {
         log.info("[local] 테스트 계정 생성: {} ({})", email, role);
     }
 
+    private void enableModuleIfAbsent(Company company, ModuleCode moduleCode) {
+        Long companyId = company.getId();
+        if (companyModuleRepository.existsByCompanyIdAndModuleCode(companyId, moduleCode)) {
+            return;
+        }
+        companyModuleRepository.save(CompanyModule.create(company, moduleCode));
+
+        log.info("[local] 모듈 켜기: {} ({})", company.getName(), moduleCode);
+    }
+
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
@@ -56,6 +70,9 @@ public class LocalDataInitializer implements ApplicationRunner {
         createMemberIfAbsent(null, "super@wework.test", "최고관리자", MemberRole.SUPER_ADMIN);
         createMemberIfAbsent(seoul, "admin@seoul.test", "서울관리자", MemberRole.COMPANY_ADMIN);
         createMemberIfAbsent(tokyo, "admin@tokyo.test", "도쿄관리자", MemberRole.COMPANY_ADMIN);
+
+        enableModuleIfAbsent(seoul, ModuleCode.ATTENDANCE);
+        enableModuleIfAbsent(tokyo, ModuleCode.ATTENDANCE);
     }
 
 }
