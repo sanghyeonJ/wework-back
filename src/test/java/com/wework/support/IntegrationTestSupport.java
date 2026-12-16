@@ -7,6 +7,9 @@ import com.wework.core.department.repository.DepartmentRepository;
 import com.wework.core.member.entity.Member;
 import com.wework.core.member.repository.MemberRepository;
 import com.wework.core.member.entity.MemberRole;
+import com.wework.core.module.entity.CompanyModule;
+import com.wework.core.module.entity.ModuleCode;
+import com.wework.core.module.repository.CompanyModuleRepository;
 import com.wework.core.position.entity.JobGrade;
 import com.wework.core.position.repository.JobGradeRepository;
 import com.wework.core.position.entity.JobTitle;
@@ -41,6 +44,8 @@ public abstract class IntegrationTestSupport {
     protected JobGradeRepository jobGradeRepository;
     @Autowired
     protected JobTitleRepository jobTitleRepository;
+    @Autowired
+    protected CompanyModuleRepository companyModuleRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -49,7 +54,20 @@ public abstract class IntegrationTestSupport {
 
     // ===== 데이터 만들기 =====
 
+    // 한국·서울 회사, 근태 모듈 켜짐 (대부분의 테스트가 사용)
     protected Company createCompany(String name, String businessNumber) {
+        return createCompany(name, businessNumber, "KR", "Asia/Seoul");
+    }
+
+    // 국가·시간대를 정하는 회사, 근태 모듈 켜짐 (인자 순서는 Company.create와 같음)
+    protected Company createCompany(String name, String businessNumber, String countryCode, String timeZone) {
+        Company company = companyRepository.save(Company.create(name, businessNumber, countryCode, timeZone));
+        companyModuleRepository.save(CompanyModule.create(company, ModuleCode.ATTENDANCE));
+        return company;
+    }
+
+    // 한국·서울 회사, 켜진 모듈 없음 (모듈 차단 테스트용)
+    protected Company createCompanyWithoutModules(String name, String businessNumber) {
         return companyRepository.save(Company.create(name, businessNumber, "KR", "Asia/Seoul"));
     }
 

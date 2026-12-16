@@ -518,7 +518,7 @@ class AttendanceRuleTest extends IntegrationTestSupport {
 
     private void assertWorkDateFollowsCompanyZone(String businessNumber, String countryCode, String zoneId) throws Exception {
         ZoneId zone = ZoneId.of(zoneId);
-        Company company = companyRepository.save(Company.create("시간대 회사 " + businessNumber, businessNumber, countryCode, zoneId));
+        Company company = createCompany("시간대 회사 " + businessNumber, businessNumber, countryCode, zoneId);
         Member member = createEmployee(company, null, "zone-" + businessNumber + "@test.com");
 
         as(member, post("/api/attendance/check-in")).andExpect(status().isOk());
