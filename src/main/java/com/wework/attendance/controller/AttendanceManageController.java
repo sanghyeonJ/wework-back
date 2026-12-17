@@ -4,6 +4,8 @@ import com.wework.attendance.dto.*;
 import com.wework.attendance.service.AttendanceService;
 import com.wework.attendance.service.EffectiveWorkSchedule;
 import com.wework.attendance.service.WorkScheduleService;
+import com.wework.core.module.entity.ModuleCode;
+import com.wework.core.module.web.RequireModule;
 import com.wework.global.security.LoginMember;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,6 +25,7 @@ import java.util.List;
 
 @Tag(name = "근태 관리 (기업관리자)")
 @RestController
+@RequireModule(ModuleCode.ATTENDANCE)
 @RequestMapping("/api/attendance/manage")
 @RequiredArgsConstructor
 public class AttendanceManageController {
