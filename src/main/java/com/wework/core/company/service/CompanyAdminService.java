@@ -67,4 +67,23 @@ public class CompanyAdminService {
         return CompanyAdminResponse.of(saved);
     }
 
+    // 회사 상세
+    public CompanyAdminResponse getCompany(Long id) {
+        Company company = companyRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(CompanyErrorCode.COMPANY_NOT_FOUND));
+
+        return CompanyAdminResponse.of(company);
+    }
+
+    // 회사 이름 수정 (바뀐 값은 트랜잭션이 끝날 때 자동으로 저장됨)
+    @Transactional
+    public CompanyAdminResponse updateCompany(Long id, String name) {
+        Company company = companyRepository.findById(id)
+                .orElseThrow(() -> new BusinessException(CompanyErrorCode.COMPANY_NOT_FOUND));
+
+        company.updateName(name.trim());
+
+        return CompanyAdminResponse.of(company);
+    }
+
 }
