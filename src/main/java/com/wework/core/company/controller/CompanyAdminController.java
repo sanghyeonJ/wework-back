@@ -2,6 +2,7 @@ package com.wework.core.company.controller;
 
 import com.wework.core.company.dto.CompanyAdminResponse;
 import com.wework.core.company.dto.CompanyCreateRequest;
+import com.wework.core.company.dto.CompanyUpdateRequest;
 import com.wework.core.company.service.CompanyAdminService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -47,6 +48,31 @@ public class CompanyAdminController {
             ) {
         CompanyAdminResponse response = companyAdminService.createCompany(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(
+            summary = "회사 상세 조회",
+            description = "회사 하나의 정보를 조회합니다. 없는 회사면 404(COMPANY_NOT_FOUND)입니다."
+    )
+    @GetMapping("/{id}")
+    public ResponseEntity<CompanyAdminResponse> getCompany(
+            @PathVariable Long id
+    ) {
+        CompanyAdminResponse response = companyAdminService.getCompany(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "회사 이름 수정",
+            description = "회사 이름만 수정합니다. 사업자등록번호·국가·시간대는 바꿀 수 없고, 보내도 무시됩니다. 없는 회사면 404(COMPANY_NOT_FOUND)입니다."
+    )
+    @PatchMapping("/{id}")
+    public ResponseEntity<CompanyAdminResponse> updateCompany(
+            @PathVariable Long id,
+            @Valid @RequestBody CompanyUpdateRequest request
+            ) {
+        CompanyAdminResponse response = companyAdminService.updateCompany(id, request.getName());
+        return ResponseEntity.ok(response);
     }
 
 }
