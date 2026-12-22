@@ -1,8 +1,11 @@
 package com.wework.core.company.service;
 
 import com.wework.core.company.dto.CompanyAdminResponse;
+import com.wework.core.company.dto.CompanyCreateRequest;
 import com.wework.core.company.entity.Company;
+import com.wework.core.company.error.CompanyErrorCode;
 import com.wework.core.company.repository.CompanyRepository;
+import com.wework.global.error.BusinessException;
 import com.wework.global.util.PageUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -10,12 +13,16 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.ZoneId;
 import java.util.Locale;
+import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class CompanyAdminService {
+
+    private static final Set<String> SUPPORTED_COUNTRIES = Set.of("KR", "JP");
 
     private final CompanyRepository companyRepository;
 
@@ -31,6 +38,33 @@ public class CompanyAdminService {
         Page<Company> companies = companyRepository.search(pattern, safePageable);
 
         return companies.map(CompanyAdminResponse::of);
+    }
+
+    // 회사 등록
+    @Transactional
+    public CompanyAdminResponse createCompany(CompanyCreateRequest request) {
+        // 국가 코드를 정리하고 지원하는 국가인지 확인
+        String countryCode = request.getCountryCode().trim().toUpperCase(Locale.ROOT);
+        if (!SUPPORTED_COUNTRIES.contains(countryCode)) {
+            throw new BusinessException(CompanyErrorCode.INVALID_COUNTRY_CODE);
+        }
+
+        // 존재하는 시간대인지 확인 (Asia/Seoul 같은 지역 이름만 허용)
+        String timeZone = request.getTimeZone().trim();
+        if (!ZoneId.getAvailableZoneIds().contains(timeZone)) {
+            throw new BusinessException(CompanyErrorCode.INVALID_TIME_ZONE);
+        }
+
+        // 사업자등록번호 중복 확인 (저장되는 값과 같게 trim한 값으로 검사)
+        String businessNumber = request.getBusinessNumber().trim();
+        if (companyRepository.existsByBusinessNumber(businessNumber)) {
+            throw new BusinessException(CompanyErrorCode.BUSINESS_NUMBER_DUPLICATED);
+        }
+
+        Company company = Company.create(request.getName().trim(), businessNumber, countryCode, timeZone);
+        Company saved = companyRepository.save(company);
+
+        return CompanyAdminResponse.of(saved);
     }
 
 }
