@@ -47,4 +47,8 @@ public class Company extends BaseEntity {
         return new Company(name, businessNumber, countryCode, timeZone);
     }
 
+    public void updateName(String name) {
+        this.name = name;
+    }
+
 }
