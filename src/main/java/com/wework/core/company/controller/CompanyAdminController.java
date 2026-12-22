@@ -1,19 +1,19 @@
 package com.wework.core.company.controller;
 
 import com.wework.core.company.dto.CompanyAdminResponse;
+import com.wework.core.company.dto.CompanyCreateRequest;
 import com.wework.core.company.service.CompanyAdminService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Tag(name = "최고관리자 - 회사")
 @RestController
@@ -35,6 +35,18 @@ public class CompanyAdminController {
         return ResponseEntity.ok(
                 companyAdminService.getCompanies(keyword, pageable)
         );
+    }
+
+    @Operation(
+            summary = "회사 등록",
+            description = "회사를 새로 등록합니다. 국가는 KR 또는 JP만 가능하고(INVALID_COUNTRY_CODE), 시간대는 Asia/Seoul 같은 지역 이름만 가능합니다(INVALID_TIME_ZONE). 이미 등록된 사업자등록번호면 409(BUSINESS_NUMBER_DUPLICATED)입니다. 켜 줄 모듈(modules)은 아직 반영되지 않습니다."
+    )
+    @PostMapping
+    public ResponseEntity<CompanyAdminResponse> createCompany(
+            @Valid @RequestBody CompanyCreateRequest request
+            ) {
+        CompanyAdminResponse response = companyAdminService.createCompany(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
 }
