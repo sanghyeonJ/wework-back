@@ -2,9 +2,12 @@ package com.wework.core.company.service;
 
 import com.wework.core.company.dto.CompanyAdminResponse;
 import com.wework.core.company.dto.CompanyCreateRequest;
+import com.wework.core.company.dto.CompanyModulesResponse;
 import com.wework.core.company.entity.Company;
 import com.wework.core.company.error.CompanyErrorCode;
 import com.wework.core.company.repository.CompanyRepository;
+import com.wework.core.module.entity.ModuleCode;
+import com.wework.core.module.service.ModuleService;
 import com.wework.global.error.BusinessException;
 import com.wework.global.util.PageUtils;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
@@ -25,6 +29,7 @@ public class CompanyAdminService {
     private static final Set<String> SUPPORTED_COUNTRIES = Set.of("KR", "JP");
 
     private final CompanyRepository companyRepository;
+    private final ModuleService moduleService;
 
     // 회사 목록 (검색어가 비어 있으면 전체)
     public Page<CompanyAdminResponse> getCompanies(String keyword, Pageable pageable) {
@@ -80,6 +85,14 @@ public class CompanyAdminService {
         company.updateName(name.trim());
 
         return CompanyAdminResponse.of(company);
+    }
+
+    // 회사에 지금 켜진 모듈 (없는 회사면 404)
+    public CompanyModulesResponse getCompanyModules(Long id) {
+        Company company = findCompany(id);
+
+        List<ModuleCode> modules = moduleService.getEnabledModules(company.getId());
+        return CompanyModulesResponse.of(modules);
     }
 
     // 회사를 찾고, 없으면 404
