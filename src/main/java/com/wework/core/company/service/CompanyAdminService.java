@@ -45,7 +45,7 @@ public class CompanyAdminService {
         return companies.map(CompanyAdminResponse::of);
     }
 
-    // 회사 등록
+    // 회사 등록 (요청에 켜 줄 모듈이 있으면 같이 켬)
     @Transactional
     public CompanyAdminResponse createCompany(CompanyCreateRequest request) {
         // 국가 코드를 정리하고 지원하는 국가인지 확인
@@ -68,6 +68,11 @@ public class CompanyAdminService {
 
         Company company = Company.create(request.getName().trim(), businessNumber, countryCode, timeZone);
         Company saved = companyRepository.save(company);
+
+        // 안 보냈으면(null) 켜 줄 모듈 없음으로 처리
+        List<ModuleCode> modules = request.getModules() == null ? List.of() : request.getModules();
+        // 저장된 회사에 요청한 모듈을 켬
+        moduleService.updateEnabledModules(saved, modules);
 
         return CompanyAdminResponse.of(saved);
     }
