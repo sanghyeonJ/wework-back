@@ -1,8 +1,6 @@
 package com.wework.core.company.controller;
 
-import com.wework.core.company.dto.CompanyAdminResponse;
-import com.wework.core.company.dto.CompanyCreateRequest;
-import com.wework.core.company.dto.CompanyUpdateRequest;
+import com.wework.core.company.dto.*;
 import com.wework.core.company.service.CompanyAdminService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,7 +38,7 @@ public class CompanyAdminController {
 
     @Operation(
             summary = "회사 등록",
-            description = "회사를 새로 등록합니다. 국가는 KR 또는 JP만 가능하고(INVALID_COUNTRY_CODE), 시간대는 Asia/Seoul 같은 지역 이름만 가능합니다(INVALID_TIME_ZONE). 이미 등록된 사업자등록번호면 409(BUSINESS_NUMBER_DUPLICATED)입니다. 켜 줄 모듈(modules)은 아직 반영되지 않습니다."
+            description = "회사를 새로 등록합니다. 국가는 KR 또는 JP만 가능하고(INVALID_COUNTRY_CODE), 시간대는 Asia/Seoul 같은 지역 이름만 가능합니다(INVALID_TIME_ZONE). 이미 등록된 사업자등록번호면 409(BUSINESS_NUMBER_DUPLICATED)입니다. 요청의 modules에 적은 모듈은 등록과 함께 켜지며, 안 보내거나 빈 목록이면 아무 모듈도 켜지지 않습니다."
     )
     @PostMapping
     public ResponseEntity<CompanyAdminResponse> createCompany(
@@ -72,6 +70,30 @@ public class CompanyAdminController {
             @Valid @RequestBody CompanyUpdateRequest request
             ) {
         CompanyAdminResponse response = companyAdminService.updateCompany(id, request.getName());
+        return ResponseEntity.ok(response);
+    }
+
+    @Operation(
+            summary = "회사의 켜진 모듈 조회",
+            description = "회사에 지금 켜져 있는 모듈 목록을 조회합니다. 아무것도 안 켜져 있으면 빈 목록입니다. 없는 회사면 404(COMPANY_NOT_FOUND)입니다."
+    )
+    @GetMapping("/{id}/modules")
+    public ResponseEntity<CompanyModulesResponse> getCompanyModules(
+            @PathVariable Long id
+            ) {
+        return ResponseEntity.ok(companyAdminService.getCompanyModules(id));
+    }
+
+    @Operation(
+            summary = "회사의 켜진 모듈 수정",
+            description = "켜 둘 모듈 목록을 통째로 보내면 그 목록과 똑같이 맞춥니다. 목록에 없는 모듈은 꺼지고(그 모듈의 데이터는 그대로 남습니다), 새로 있는 모듈은 켜집니다. 같은 모듈을 여러 번 적어도 한 번만 켜집니다. modules를 빼면 400이고, 빈 목록 []을 보내면 전부 꺼집니다. 없는 회사면 404(COMPANY_NOT_FOUND)입니다."
+    )
+    @PutMapping("/{id}/modules")
+    public ResponseEntity<CompanyModulesResponse> updateCompanyModules(
+            @PathVariable Long id,
+            @Valid @RequestBody CompanyModulesUpdateRequest request
+    ) {
+        CompanyModulesResponse response = companyAdminService.updateCompanyModules(id, request.getModules());
         return ResponseEntity.ok(response);
     }
 
