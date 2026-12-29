@@ -95,6 +95,17 @@ public class CompanyAdminService {
         return CompanyModulesResponse.of(modules);
     }
 
+    // 회사의 켜진 모듈을 요청한 목록과 똑같이 맞춤 (없는 회사면 404)
+    @Transactional
+    public CompanyModulesResponse updateCompanyModules(Long id, List<ModuleCode> modules) {
+        Company company = findCompany(id);
+
+        moduleService.updateEnabledModules(company, modules);
+        List<ModuleCode> enabledModules = moduleService.getEnabledModules(id);
+
+        return CompanyModulesResponse.of(enabledModules);
+    }
+
     // 회사를 찾고, 없으면 404
     private Company findCompany(Long id) {
         return companyRepository.findById(id)
