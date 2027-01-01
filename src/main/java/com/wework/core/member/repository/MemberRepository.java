@@ -142,4 +142,20 @@ public interface MemberRepository extends JpaRepository<Member, Long> {
                                           @Param("active") MemberStatus active,
                                           @Param("resigned") MemberStatus resigned);
 
+    // 회사별 특정 상태의 회원 수 (회사 목록 화면용, 여러 회사를 한 번에 센다)
+    // companyIds는 비어 있으면 안 됨 → 서비스에서 빈 목록이면 호출하지 않는다
+    // 회원이 없는 회사는 결과에 나오지 않음 (서비스에서 0으로 처리)
+    @Query(
+            value = """
+                select m.company.id as companyId, count(m) as memberCount
+                from Member m
+                where m.company.id in :companyIds
+                    and m.status = :status
+                group by m.company.id
+            """
+    )
+    List<CompanyMemberCount> countByCompanyIds(
+            @Param("companyIds") Collection<Long> companyIds,
+            @Param("status") MemberStatus status
+    );
 }
