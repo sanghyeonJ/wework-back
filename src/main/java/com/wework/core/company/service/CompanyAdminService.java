@@ -2,10 +2,12 @@ package com.wework.core.company.service;
 
 import com.wework.core.company.dto.CompanyAdminResponse;
 import com.wework.core.company.dto.CompanyCreateRequest;
+import com.wework.core.company.dto.CompanyListResponse;
 import com.wework.core.company.dto.CompanyModulesResponse;
 import com.wework.core.company.entity.Company;
 import com.wework.core.company.error.CompanyErrorCode;
 import com.wework.core.company.repository.CompanyRepository;
+import com.wework.core.member.service.MemberService;
 import com.wework.core.module.entity.ModuleCode;
 import com.wework.core.module.service.ModuleService;
 import com.wework.global.error.BusinessException;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 @Service
@@ -30,9 +33,10 @@ public class CompanyAdminService {
 
     private final CompanyRepository companyRepository;
     private final ModuleService moduleService;
+    private final MemberService memberService;
 
-    // 회사 목록 (검색어가 비어 있으면 전체)
-    public Page<CompanyAdminResponse> getCompanies(String keyword, Pageable pageable) {
+    // 회사 목록 (검색어가 비어 있으면 전체, 회사별 활성 회원 수 포함)
+    public Page<CompanyListResponse> getCompanies(String keyword, Pageable pageable) {
         // 검색어를 like에 쓸 모양("%소문자%")으로 만듦, 비어 있으면 null
         String pattern = (keyword == null || keyword.isBlank())
                 ? null
@@ -42,7 +46,17 @@ public class CompanyAdminService {
         Pageable safePageable = PageUtils.limit(pageable);
         Page<Company> companies = companyRepository.search(pattern, safePageable);
 
-        return companies.map(CompanyAdminResponse::of);
+        // 이번 페이지에 보이는 회사들의 번호만 모음 (전체 회사가 아니라 이 페이지 분만 센다)
+        List<Company> listCompanies = companies.getContent();
+        List<Long> companyIds = listCompanies.stream()
+                .map(Company::getId)
+                .toList();
+
+        // 회사별 활성 회원 수를 질의 한 번으로 가져옴 (회원이 없는 회사는 0)
+        Map<Long, Long> counts = memberService.getActiveMemberCounts(companyIds);
+
+        // 각 회사에 회원 수를 붙여 목록 응답으로 바꿈
+        return companies.map(company -> CompanyListResponse.of(company, counts.get(company.getId())));
     }
 
     // 회사 등록 (요청에 켜 줄 모듈이 있으면 같이 켬)

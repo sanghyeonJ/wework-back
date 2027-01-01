@@ -24,10 +24,10 @@ public class CompanyAdminController {
 
     @Operation(
             summary = "회사 목록 조회",
-            description = "회사 이름 또는 사업자등록번호로 검색합니다(keyword를 안 보내면 전체). 최근 등록한 회사부터 보여 주며 sort 값은 무시됩니다. size 기본 20, 최대 100입니다."
+            description = "회사 이름 또는 사업자등록번호로 검색합니다(keyword를 안 보내면 전체). 최근 등록한 회사부터 보여 주며 sort 값은 무시됩니다. size 기본 20, 최대 100입니다. 각 회사의 활성 회원 수(memberCount)도 함께 내려갑니다."
     )
     @GetMapping
-    public ResponseEntity<Page<CompanyAdminResponse>> getCompanies(
+    public ResponseEntity<Page<CompanyListResponse>> getCompanies(
             @RequestParam(required = false) String keyword,
             @ParameterObject @PageableDefault(size = 20) Pageable pageable
             ) {
