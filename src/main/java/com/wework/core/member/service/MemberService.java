@@ -15,6 +15,7 @@ import com.wework.core.member.entity.MemberRole;
 import com.wework.core.member.entity.MemberStatus;
 import com.wework.core.member.dto.*;
 import com.wework.core.member.error.MemberErrorCode;
+import com.wework.core.member.repository.CompanyMemberCount;
 import com.wework.core.member.repository.MemberRepository;
 import com.wework.core.position.entity.JobGrade;
 import com.wework.core.position.entity.JobTitle;
@@ -36,6 +37,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional(readOnly = true)
@@ -100,6 +102,21 @@ public class MemberService {
         List<Member> members = memberRepository.findApproverCandidates(companyId, MemberStatus.ACTIVE, memberId, pattern, limit);
 
         return members.stream().map(ApproverCandidateResponse::of).toList();
+    }
+
+    // 회사별 활성 회원 수 (회사 번호 → 수, 회원이 없는 회사는 0, 회사 목록 화면용)
+    public Map<Long, Long> getActiveMemberCounts(Collection<Long> companyIds) {
+        if (companyIds.isEmpty()) return Map.of();
+
+        List<CompanyMemberCount> result = memberRepository.countByCompanyIds(companyIds, MemberStatus.ACTIVE);
+        Map<Long, Long> found = result.stream()
+                .collect(Collectors.toMap(CompanyMemberCount::getCompanyId, CompanyMemberCount::getMemberCount));
+
+        Map<Long, Long> counts = new HashMap<>();
+        for (Long id : companyIds) {
+            counts.put(id, found.getOrDefault(id, 0L));
+        }
+        return counts;
     }
 
     // ===== 계정 발급 =====
